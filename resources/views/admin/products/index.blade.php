@@ -64,21 +64,24 @@
             </div>
         </div>
 
-        {{-- Status filter tabs --}}
+        {{-- Status pills --}}
         <nav class="mb-3" aria-label="Product status filter">
-            <div class="d-flex flex-wrap gap-2">
+            <div class="order-status-pills">
                 @foreach ([
-            'all' => ['label' => 'All', 'class' => 'secondary'],
-            'active' => ['label' => 'Active', 'class' => 'success'],
-            'inactive' => ['label' => 'Inactive', 'class' => 'secondary'],
-            'low_stock' => ['label' => 'Low Stock', 'class' => 'warning'],
-            'out_of_stock' => ['label' => 'Out of Stock', 'class' => 'danger'],
+            'all' => ['label' => 'Semua', 'dot' => '#6c757d'],
+            'active' => ['label' => 'Active', 'dot' => '#28a745'],
+            'inactive' => ['label' => 'Inactive', 'dot' => '#6c757d'],
+            'low_stock' => ['label' => 'Low Stock', 'dot' => '#ffc107'],
+            'out_of_stock' => ['label' => 'Out of Stock', 'dot' => '#dc3545'],
         ] as $key => $cfg)
                     <a href="{{ route('admin.products.index', array_merge(request()->only('search', 'sort'), ['status' => $key])) }}"
-                        class="btn btn-sm {{ $status === $key ? 'btn-' . $cfg['class'] : 'btn-outline-' . $cfg['class'] }}"
+                        class="status-pill"
+                        style="border-color:{{ $cfg['dot'] }};color:{{ $status === $key ? '#fff' : $cfg['dot'] }};background:{{ $status === $key ? $cfg['dot'] : '#fff' }};"
                         aria-current="{{ $status === $key ? 'page' : 'false' }}">
+                        <span class="status-dot"
+                            style="background:{{ $status === $key ? 'rgba(255,255,255,0.7)' : $cfg['dot'] }};"></span>
                         {{ $cfg['label'] }}
-                        <span class="badge bg-white text-dark ms-1">{{ $counts[$key] }}</span>
+                        <strong>{{ $counts[$key] }}</strong>
                     </a>
                 @endforeach
             </div>
@@ -189,19 +192,41 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center py-5">
-                                        <i class="fas fa-box fa-3x text-muted mb-3 d-block" aria-hidden="true"></i>
-                                        <h5>No products found</h5>
-                                        <p class="text-muted mb-3">
-                                            @if ($search)
-                                                No results for "{{ $search }}"
-                                            @else
-                                                Add your first product
-                                            @endif
-                                        </p>
-                                        <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm">
-                                            <i class="fas fa-plus me-1" aria-hidden="true"></i> Add Product
-                                        </a>
+                                    <td colspan="8">
+                                        <div class="empty-state">
+                                            <div class="empty-state__icon">
+                                                <i class="fas fa-box-open" aria-hidden="true"></i>
+                                            </div>
+                                            <h5 class="empty-state__title">
+                                                @if ($search)
+                                                    Produk tidak ditemukan
+                                                @else
+                                                    Belum ada produk
+                                                @endif
+                                            </h5>
+                                            <p class="empty-state__text">
+                                                @if ($search)
+                                                    Tidak ada hasil untuk "<strong>{{ $search }}</strong>"
+                                                @elseif($status !== 'all')
+                                                    Tidak ada produk dengan status
+                                                    <strong>{{ ucfirst(str_replace('_', ' ', $status)) }}</strong>
+                                                @else
+                                                    Mulai tambahkan produk pertama kamu
+                                                @endif
+                                            </p>
+                                            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                                                @if ($search || $status !== 'all')
+                                                    <a href="{{ route('admin.products.index') }}"
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                        <i class="fas fa-times me-1" aria-hidden="true"></i> Clear filter
+                                                    </a>
+                                                @endif
+                                                <a href="{{ route('admin.products.create') }}"
+                                                    class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-plus me-1" aria-hidden="true"></i> Tambah Produk
+                                                </a>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforelse

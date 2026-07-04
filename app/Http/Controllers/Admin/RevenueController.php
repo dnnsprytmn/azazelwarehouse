@@ -19,7 +19,7 @@ class RevenueController extends Controller
 
         // ===== REVENUE PER MONTH (LAST 12 MONTHS) =====
         $monthlyRevenue = Order::select(
-            DB::raw('strftime("%Y-%m", created_at) as month'),
+            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month"),
             DB::raw('SUM(total) as total')
         )
             ->where('status', '!=', 'cancelled')

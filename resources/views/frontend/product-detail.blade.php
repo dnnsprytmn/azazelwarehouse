@@ -107,10 +107,10 @@
                                             <span class="pd-meta-label"><i class="fa fa-truck"></i> Ongkir</span>
                                             <span class="pd-meta-value" style="font-size:11px;">Menyesuaikan lokasi</span>
                                         </div>
-                                        <div class="pd-meta-item">
+                                        {{-- <div class="pd-meta-item">
                                             <span class="pd-meta-label"><i class="fa fa-shield-alt"></i> Garansi</span>
                                             <span class="pd-meta-value">7 Hari Retur</span>
-                                        </div>
+                                        </div> --}}
                                     </div>
 
                                     {{-- Divider --}}

@@ -23,48 +23,72 @@
 
         
         <div class="card mb-3">
-            <div class="card-body py-3">
-                <div class="row g-2 align-items-center">
-                    
-                    <div class="col-lg-8">
-                        <nav aria-label="Order status filter">
-                            <div class="d-flex flex-wrap gap-1">
-                                <?php $__currentLoopData = [
-            'all' => ['label' => 'All', 'color' => 'secondary'],
-            'pending' => ['label' => 'Pending', 'color' => 'warning'],
-            'processing' => ['label' => 'Processing', 'color' => 'info'],
-            'shipped' => ['label' => 'Shipped', 'color' => 'primary'],
-            'completed' => ['label' => 'Completed', 'color' => 'success'],
-            'cancelled' => ['label' => 'Cancelled', 'color' => 'danger'],
-        ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $cfg): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <a href="<?php echo e(route('admin.orders.index', array_merge(request()->only('search'), ['status' => $key]))); ?>"
-                                        class="btn btn-sm <?php echo e($status === $key ? 'btn-' . $cfg['color'] : 'btn-outline-' . $cfg['color']); ?>"
-                                        aria-current="<?php echo e($status === $key ? 'page' : 'false'); ?>">
-                                        <?php echo e($cfg['label']); ?>
-
-                                        <span class="badge bg-white text-dark ms-1"><?php echo e($counts[$key]); ?></span>
-                                    </a>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </div>
-                        </nav>
-                    </div>
-                    
-                    <div class="col-lg-4">
-                        <form method="GET" action="<?php echo e(route('admin.orders.index')); ?>" role="search">
-                            <input type="hidden" name="status" value="<?php echo e($status); ?>">
+            <div class="card-body">
+                
+                <form method="GET" action="<?php echo e(route('admin.orders.index')); ?>" role="search" id="orderFilterForm">
+                    <input type="hidden" name="status" value="<?php echo e($status); ?>">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
                             <div class="input-group">
+                                <span class="input-group-text" aria-hidden="true">
+                                    <i class="fas fa-search"></i>
+                                </span>
                                 <label for="orderSearch" class="visually-hidden">Search orders</label>
                                 <input id="orderSearch" type="search" class="form-control" name="search"
-                                    value="<?php echo e($search); ?>" placeholder="Search order, customer...">
-                                <button class="btn btn-primary" type="submit" aria-label="Search">
-                                    <i class="fas fa-search" aria-hidden="true"></i>
-                                </button>
+                                    value="<?php echo e($search); ?>" placeholder="Search by order ID or customer...">
                             </div>
-                        </form>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="orderSort" class="visually-hidden">Sort by</label>
+                            <select id="orderSort" class="form-select" name="sort" onchange="this.form.submit()">
+                                <option value="latest" <?php echo e(request('sort', 'latest') == 'latest' ? 'selected' : ''); ?>>Latest
+                                </option>
+                                <option value="oldest" <?php echo e(request('sort') == 'oldest' ? 'selected' : ''); ?>>Oldest</option>
+                                <option value="highest" <?php echo e(request('sort') == 'highest' ? 'selected' : ''); ?>>Highest Total
+                                </option>
+                                <option value="lowest" <?php echo e(request('sort') == 'lowest' ? 'selected' : ''); ?>>Lowest Total
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1" aria-hidden="true"></i> Search
+                            </button>
+                            <?php if($search || $status !== 'all' || request('sort', 'latest') !== 'latest'): ?>
+                                <a href="<?php echo e(route('admin.orders.index')); ?>" class="btn btn-outline-secondary ms-1">
+                                    <i class="fas fa-times me-1" aria-hidden="true"></i> Clear
+                                </a>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
+
+        
+        <nav class="mb-3" aria-label="Order status filter">
+            <div class="order-status-pills">
+                <?php $__currentLoopData = [
+            'all' => ['label' => 'Semua', 'dot' => '#6c757d'],
+            'pending' => ['label' => 'Pending', 'dot' => '#ffc107'],
+            'processing' => ['label' => 'Processing', 'dot' => '#17a2b8'],
+            'shipped' => ['label' => 'Shipped', 'dot' => '#0d6efd'],
+            'completed' => ['label' => 'Completed', 'dot' => '#28a745'],
+            'cancelled' => ['label' => 'Cancelled', 'dot' => '#dc3545'],
+        ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $cfg): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <a href="<?php echo e(route('admin.orders.index', array_merge(request()->only('search', 'sort'), ['status' => $key]))); ?>"
+                        class="status-pill"
+                        style="border-color:<?php echo e($cfg['dot']); ?>;color:<?php echo e($status === $key ? '#fff' : $cfg['dot']); ?>;background:<?php echo e($status === $key ? $cfg['dot'] : '#fff'); ?>;"
+                        aria-current="<?php echo e($status === $key ? 'page' : 'false'); ?>">
+                        <span class="status-dot"
+                            style="background:<?php echo e($status === $key ? 'rgba(255,255,255,0.7)' : $cfg['dot']); ?>;"></span>
+                        <?php echo e($cfg['label']); ?>
+
+                        <strong><?php echo e($counts[$key]); ?></strong>
+                    </a>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </div>
+        </nav>
 
         
         <div class="card mb-4">
@@ -141,7 +165,8 @@
                                                 onsubmit="return confirm('Hapus order ini? Stok akan dikembalikan.')">
                                                 <?php echo csrf_field(); ?>
                                                 <?php echo method_field('DELETE'); ?>
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="Delete">
                                                     <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
@@ -150,16 +175,34 @@
                                 </tr>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                                 <tr>
-                                    <td colspan="7" class="text-center py-5">
-                                        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block" aria-hidden="true"></i>
-                                        <h5>No orders found</h5>
-                                        <p class="text-muted">
-                                            <?php if($search): ?>
-                                                No results for "<?php echo e($search); ?>"
-                                            <?php else: ?>
-                                                No orders yet
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <div class="empty-state__icon">
+                                                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                                            </div>
+                                            <h5 class="empty-state__title">
+                                                <?php if($search): ?>
+                                                    Pesanan tidak ditemukan
+                                                <?php else: ?>
+                                                    Belum ada pesanan
+                                                <?php endif; ?>
+                                            </h5>
+                                            <p class="empty-state__text">
+                                                <?php if($search): ?>
+                                                    Tidak ada hasil untuk "<strong><?php echo e($search); ?></strong>"
+                                                <?php elseif($status !== 'all'): ?>
+                                                    Tidak ada pesanan dengan status <strong><?php echo e(ucfirst($status)); ?></strong>
+                                                <?php else: ?>
+                                                    Pesanan dari pelanggan akan muncul di sini
+                                                <?php endif; ?>
+                                            </p>
+                                            <?php if($search || $status !== 'all'): ?>
+                                                <a href="<?php echo e(route('admin.orders.index')); ?>"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-times me-1" aria-hidden="true"></i> Clear filter
+                                                </a>
                                             <?php endif; ?>
-                                        </p>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endif; ?>

@@ -182,7 +182,7 @@ class ReportController extends Controller
 
         // ===== MONTHLY SALES (HANYA COMPLETED) =====
         $monthlySales = Order::select(
-            DB::raw('strftime("%Y-%m", created_at) as month'),
+            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month"),
             DB::raw('SUM(total) as total')
         )
             ->where('status', 'completed')

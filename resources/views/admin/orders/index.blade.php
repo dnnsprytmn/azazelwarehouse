@@ -23,47 +23,71 @@
 
         {{-- Search + Status filter --}}
         <div class="card mb-3">
-            <div class="card-body py-3">
-                <div class="row g-2 align-items-center">
-                    {{-- Status pills --}}
-                    <div class="col-lg-8">
-                        <nav aria-label="Order status filter">
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach ([
-            'all' => ['label' => 'All', 'color' => 'secondary'],
-            'pending' => ['label' => 'Pending', 'color' => 'warning'],
-            'processing' => ['label' => 'Processing', 'color' => 'info'],
-            'shipped' => ['label' => 'Shipped', 'color' => 'primary'],
-            'completed' => ['label' => 'Completed', 'color' => 'success'],
-            'cancelled' => ['label' => 'Cancelled', 'color' => 'danger'],
-        ] as $key => $cfg)
-                                    <a href="{{ route('admin.orders.index', array_merge(request()->only('search'), ['status' => $key])) }}"
-                                        class="btn btn-sm {{ $status === $key ? 'btn-' . $cfg['color'] : 'btn-outline-' . $cfg['color'] }}"
-                                        aria-current="{{ $status === $key ? 'page' : 'false' }}">
-                                        {{ $cfg['label'] }}
-                                        <span class="badge bg-white text-dark ms-1">{{ $counts[$key] }}</span>
-                                    </a>
-                                @endforeach
-                            </div>
-                        </nav>
-                    </div>
-                    {{-- Search --}}
-                    <div class="col-lg-4">
-                        <form method="GET" action="{{ route('admin.orders.index') }}" role="search">
-                            <input type="hidden" name="status" value="{{ $status }}">
+            <div class="card-body">
+                {{-- Search + Sort row (sama seperti products) --}}
+                <form method="GET" action="{{ route('admin.orders.index') }}" role="search" id="orderFilterForm">
+                    <input type="hidden" name="status" value="{{ $status }}">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
                             <div class="input-group">
+                                <span class="input-group-text" aria-hidden="true">
+                                    <i class="fas fa-search"></i>
+                                </span>
                                 <label for="orderSearch" class="visually-hidden">Search orders</label>
                                 <input id="orderSearch" type="search" class="form-control" name="search"
-                                    value="{{ $search }}" placeholder="Search order, customer...">
-                                <button class="btn btn-primary" type="submit" aria-label="Search">
-                                    <i class="fas fa-search" aria-hidden="true"></i>
-                                </button>
+                                    value="{{ $search }}" placeholder="Search by order ID or customer...">
                             </div>
-                        </form>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="orderSort" class="visually-hidden">Sort by</label>
+                            <select id="orderSort" class="form-select" name="sort" onchange="this.form.submit()">
+                                <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest
+                                </option>
+                                <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Oldest</option>
+                                <option value="highest" {{ request('sort') == 'highest' ? 'selected' : '' }}>Highest Total
+                                </option>
+                                <option value="lowest" {{ request('sort') == 'lowest' ? 'selected' : '' }}>Lowest Total
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1" aria-hidden="true"></i> Search
+                            </button>
+                            @if ($search || $status !== 'all' || request('sort', 'latest') !== 'latest')
+                                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary ms-1">
+                                    <i class="fas fa-times me-1" aria-hidden="true"></i> Clear
+                                </a>
+                            @endif
+                        </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
+
+        {{-- Status pills (di bawah search, sama seperti products) --}}
+        <nav class="mb-3" aria-label="Order status filter">
+            <div class="order-status-pills">
+                @foreach ([
+            'all' => ['label' => 'Semua', 'dot' => '#6c757d'],
+            'pending' => ['label' => 'Pending', 'dot' => '#ffc107'],
+            'processing' => ['label' => 'Processing', 'dot' => '#17a2b8'],
+            'shipped' => ['label' => 'Shipped', 'dot' => '#0d6efd'],
+            'completed' => ['label' => 'Completed', 'dot' => '#28a745'],
+            'cancelled' => ['label' => 'Cancelled', 'dot' => '#dc3545'],
+        ] as $key => $cfg)
+                    <a href="{{ route('admin.orders.index', array_merge(request()->only('search', 'sort'), ['status' => $key])) }}"
+                        class="status-pill"
+                        style="border-color:{{ $cfg['dot'] }};color:{{ $status === $key ? '#fff' : $cfg['dot'] }};background:{{ $status === $key ? $cfg['dot'] : '#fff' }};"
+                        aria-current="{{ $status === $key ? 'page' : 'false' }}">
+                        <span class="status-dot"
+                            style="background:{{ $status === $key ? 'rgba(255,255,255,0.7)' : $cfg['dot'] }};"></span>
+                        {{ $cfg['label'] }}
+                        <strong>{{ $counts[$key] }}</strong>
+                    </a>
+                @endforeach
+            </div>
+        </nav>
 
         {{-- Orders table --}}
         <div class="card mb-4">
@@ -135,7 +159,8 @@
                                                 onsubmit="return confirm('Hapus order ini? Stok akan dikembalikan.')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="Delete">
                                                     <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
@@ -144,16 +169,34 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="text-center py-5">
-                                        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block" aria-hidden="true"></i>
-                                        <h5>No orders found</h5>
-                                        <p class="text-muted">
-                                            @if ($search)
-                                                No results for "{{ $search }}"
-                                            @else
-                                                No orders yet
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <div class="empty-state__icon">
+                                                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                                            </div>
+                                            <h5 class="empty-state__title">
+                                                @if ($search)
+                                                    Pesanan tidak ditemukan
+                                                @else
+                                                    Belum ada pesanan
+                                                @endif
+                                            </h5>
+                                            <p class="empty-state__text">
+                                                @if ($search)
+                                                    Tidak ada hasil untuk "<strong>{{ $search }}</strong>"
+                                                @elseif($status !== 'all')
+                                                    Tidak ada pesanan dengan status <strong>{{ ucfirst($status) }}</strong>
+                                                @else
+                                                    Pesanan dari pelanggan akan muncul di sini
+                                                @endif
+                                            </p>
+                                            @if ($search || $status !== 'all')
+                                                <a href="{{ route('admin.orders.index') }}"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-times me-1" aria-hidden="true"></i> Clear filter
+                                                </a>
                                             @endif
-                                        </p>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforelse

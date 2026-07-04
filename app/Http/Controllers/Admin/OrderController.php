@@ -16,6 +16,7 @@ class OrderController extends Controller
     {
         $status = $request->get('status', 'all');
         $search = $request->get('search');
+        $sort   = $request->get('sort', 'latest');
 
         $query = Order::query();
 
@@ -31,8 +32,15 @@ class OrderController extends Controller
             });
         }
 
-        $orders = $query->latest()->paginate(10);
-        $orders->appends(['status' => $status, 'search' => $search]);
+        match ($sort) {
+            'oldest'  => $query->oldest(),
+            'highest' => $query->orderBy('total', 'desc'),
+            'lowest'  => $query->orderBy('total', 'asc'),
+            default   => $query->latest(),
+        };
+
+        $orders = $query->paginate(10);
+        $orders->appends(['status' => $status, 'search' => $search, 'sort' => $sort]);
 
         $counts = [
             'all'        => Order::count(),
@@ -43,7 +51,7 @@ class OrderController extends Controller
             'cancelled'  => Order::where('status', 'cancelled')->count(),
         ];
 
-        return view('admin.orders.index', compact('orders', 'status', 'search', 'counts'));
+        return view('admin.orders.index', compact('orders', 'status', 'search', 'sort', 'counts'));
     }
 
     public function show(Order $order)
@@ -88,7 +96,6 @@ class OrderController extends Controller
             }
 
             return redirect()->back()->with('success', $message);
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error updating order status: ' . $e->getMessage());
@@ -120,7 +127,6 @@ class OrderController extends Controller
 
             return redirect()->route('admin.orders.index')
                 ->with('success', 'Order deleted successfully! Stock has been restored.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting order: ' . $e->getMessage());
@@ -138,28 +144,30 @@ class OrderController extends Controller
 
     private function restoreStock(int $orderId, string $logMessage): void
     {
-        $orderItems = OrderItem::where('order_id', $orderId)->get();
+        // Eager load products sekaligus — tidak N+1
+        $orderItems = OrderItem::with('product')
+            ->where('order_id', $orderId)
+            ->get();
 
         foreach ($orderItems as $item) {
-            $product = Product::find($item->product_id);
-            if ($product) {
-                $product->stock += $item->quantity;
-                $product->save();
-                Log::info("{$logMessage}: {$product->name} (New stock: {$product->stock})");
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+                Log::info("{$logMessage}: {$item->product->name} (New stock: " . ($item->product->stock + $item->quantity) . ')');
             }
         }
     }
 
     private function deductStock(int $orderId): void
     {
-        $orderItems = OrderItem::where('order_id', $orderId)->get();
+        $orderItems = OrderItem::with('product')
+            ->where('order_id', $orderId)
+            ->get();
 
         foreach ($orderItems as $item) {
-            $product = Product::find($item->product_id);
-            if ($product) {
-                $product->stock = max(0, $product->stock - $item->quantity);
-                $product->save();
-                Log::info("Stock reduced for product: {$product->name} (New stock: {$product->stock})");
+            if ($item->product) {
+                $newStock = max(0, $item->product->stock - $item->quantity);
+                $item->product->update(['stock' => $newStock]);
+                Log::info("Stock reduced: {$item->product->name} (New stock: {$newStock})");
             }
         }
     }

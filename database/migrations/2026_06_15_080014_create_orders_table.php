@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('order_number')->unique();
             $table->string('customer_name')->nullable();
-            $table->string('customer_email')->nullable();
+            $table->string('customer_email')->nullable()->index();
             $table->string('customer_phone')->nullable();
             $table->text('shipping_address')->nullable();
             $table->string('shipping_city')->nullable();
@@ -20,9 +20,9 @@ return new class extends Migration
             $table->decimal('subtotal', 10, 2)->default(0);
             $table->decimal('shipping_cost', 10, 2)->default(0);
             $table->decimal('total', 10, 2)->default(0);
-            $table->string('status')->default('pending'); // pending, processing, completed, cancelled, shipped
-            $table->string('payment_status')->default('unpaid'); // unpaid, paid, refunded
-            $table->string('payment_method')->nullable(); // bank_transfer, credit_card, e_wallet
+            $table->string('status')->default('pending')->index();
+            $table->string('payment_status')->default('unpaid')->index();
+            $table->string('payment_method')->nullable();
             $table->json('items')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();

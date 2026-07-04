@@ -10,14 +10,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->index();
             $table->text('description')->nullable();
-            $table->decimal('price', 10, 2);
+            $table->decimal('price', 10, 2)->index();
             $table->decimal('sale_price', 10, 2)->nullable();
             $table->string('image_url')->nullable();
             $table->integer('rating')->default(5);
-            $table->boolean('is_sale')->default(false);
-            $table->boolean('is_popular')->default(false);
+            $table->boolean('is_sale')->default(false)->index();
+            $table->boolean('is_popular')->default(false)->index();
             $table->boolean('is_special')->default(false);
             $table->timestamps();
         });

@@ -21,7 +21,7 @@ class DashboardController extends Controller
 
         // Data chart penjualan per bulan (6 bulan terakhir)
         $monthlySales = Order::select(
-            DB::raw('strftime("%Y-%m", created_at) as month'),
+            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month"),
             DB::raw('SUM(total) as total')
         )
             ->where('status', '!=', 'cancelled')
@@ -58,7 +58,7 @@ class DashboardController extends Controller
         $statusColors = ['#ffc107', '#17a2b8', '#0d6efd', '#28a745', '#dc3545'];
         $statusData   = array_values($orderStatusData);
 
-        $recentOrders   = Order::latest()->take(5)->get();
+        $recentOrders   = Order::with('orderItems')->latest()->take(5)->get();
         $topProducts    = Product::orderBy('id', 'DESC')->take(5)->get();
         $recentProducts = Product::latest()->take(5)->get();
 
@@ -74,7 +74,8 @@ class DashboardController extends Controller
             'chartSales',
             'statusLabels',
             'statusColors',
-            'statusData'
+            'statusData',
+            'orderStatusData'
         ));
     }
 }
