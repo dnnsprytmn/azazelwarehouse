@@ -1,0 +1,383 @@
+/* =====================================================
+   ADMIN LOGIN - PREMIUM MODERN UI
+===================================================== */
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Segoe UI',sans-serif;
+    background:
+        radial-gradient(circle at top left,#3b82f6 0%,transparent 35%),
+        radial-gradient(circle at bottom right,#2563eb 0%,transparent 30%),
+        linear-gradient(135deg,#0f172a,#111827,#0b1220);
+    overflow-x:hidden;
+    font-family:'Poppins',sans-serif;
+}
+
+/* ===== CENTER CONTENT ===== */
+
+#layoutAuthentication{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+}
+
+#layoutAuthentication_content{
+    width:100%;
+}
+
+/* ===== LOGIN CARD ===== */
+
+.card{
+    background:rgba(255,255,255,.08) !important;
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.15) !important;
+    border-radius:28px !important;
+    overflow:hidden;
+    box-shadow:
+        0 25px 60px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* ===== HEADER ===== */
+
+.card-header{
+    background:transparent !important;
+    border:none !important;
+    padding:40px 35px 20px;
+}
+
+.login-logo{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    margin:0 auto 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(
+        135deg,
+        #3b82f6,
+        #2563eb
+    );
+
+    box-shadow:
+        0 10px 30px rgba(59,130,246,.45);
+}
+
+.login-logo i{
+    font-size:38px;
+    color:#fff;
+}
+
+.card-header h3{
+    color:#fff;
+    font-weight:700;
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.card-header p{
+    color:#cbd5e1;
+}
+
+/* ===== BODY ===== */
+
+.card-body{
+    padding:30px 35px;
+}
+
+/* ===== INPUT ===== */
+
+.form-floating{
+    margin-bottom:20px;
+}
+
+.form-control{
+    height:58px !important;
+    background:rgba(255,255,255,.08) !important;
+    border:1px solid rgba(255,255,255,.12) !important;
+    color:#fff !important;
+    border-radius:14px !important;
+}
+
+.form-control:focus{
+    border-color:#3b82f6 !important;
+    box-shadow:0 0 0 .25rem rgba(59,130,246,.25) !important;
+}
+
+.form-floating label{
+    color:#94a3b8 !important;
+}
+
+/* ===== CHECKBOX ===== */
+
+.form-check-label{
+    color:#cbd5e1;
+}
+
+/* ===== LINKS ===== */
+
+.small{
+    color:#93c5fd;
+    text-decoration:none;
+}
+
+.small:hover{
+    color:#fff;
+}
+
+/* ===== BUTTON LOGIN ===== */
+
+.btn-primary{
+    background:linear-gradient(
+        135deg,
+        #3b82f6,
+        #2563eb
+    ) !important;
+
+    border:none !important;
+    border-radius:12px !important;
+    padding:12px 28px !important;
+    font-weight:600;
+    transition:.3s;
+}
+
+.btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:
+        0 12px 25px rgba(59,130,246,.4);
+}
+
+/* ===== BUTTON WEBSITE ===== */
+
+.btn-danger{
+    background:transparent !important;
+    border:1px solid rgba(255,255,255,.15) !important;
+    color:#fff !important;
+    border-radius:12px !important;
+    padding:12px 20px;
+}
+
+.btn-danger:hover{
+    background:rgba(255,255,255,.08) !important;
+}
+
+/* ===== FOOTER ===== */
+
+.card-footer{
+    background:transparent !important;
+    border-top:1px solid rgba(255,255,255,.08) !important;
+}
+
+.card-footer a{
+    color:#60a5fa;
+    text-decoration:none;
+}
+
+.card-footer a:hover{
+    color:#fff;
+}
+
+/* ===== ALERT ===== */
+
+.alert{
+    border:none !important;
+    border-radius:14px !important;
+}
+
+.alert-danger{
+    background:#7f1d1d !important;
+    color:#fff !important;
+}
+
+.alert-success{
+    background:#14532d !important;
+    color:#fff !important;
+}
+
+/* ===== RESPONSIVE TABLET ===== */
+
+@media(max-width:991px){
+
+    .card{
+        margin:auto;
+    }
+
+    .card-header h3{
+        font-size:28px;
+    }
+}
+
+/* ===== RESPONSIVE MOBILE ===== */
+
+@media(max-width:576px){
+
+    #layoutAuthentication{
+        padding:15px;
+    }
+
+    .card-header{
+        padding:30px 20px 15px;
+    }
+
+    .card-body{
+        padding:20px;
+    }
+
+    .login-logo{
+        width:75px;
+        height:75px;
+    }
+
+    .login-logo i{
+        font-size:30px;
+    }
+
+    .card-header h3{
+        font-size:24px;
+    }
+
+    .btn-primary,
+    .btn-danger{
+        width:100%;
+    }
+
+    .d-flex{
+        flex-direction:column;
+        gap:10px;
+    }
+}
+
+/* ===== TOAST NOTIFICATION ===== */
+        .toast-container {
+            position: fixed;
+            top: 85px;
+            right: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 420px;
+            width: 100%;
+            pointer-events: none;
+        }
+        .toast-item {
+            background: #1f2122;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            border: 1px solid #3a3c3d;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: auto;
+            position: relative;
+            overflow: hidden;
+            min-width: 300px;
+        }
+        .toast-item.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .toast-item.hide {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+        .toast-item .toast-emoji {
+            font-size: 28px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .toast-item .toast-content {
+            flex: 1;
+        }
+        .toast-item .toast-content .toast-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .toast-item .toast-content .toast-message {
+            font-size: 13px;
+            color: #a0a0a0;
+            margin: 0;
+        }
+        .toast-item .toast-content .toast-product {
+            font-weight: 500;
+            color: #ec6090;
+        }
+        .toast-item .toast-close {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: color 0.3s;
+            flex-shrink: 0;
+            pointer-events: auto;
+        }
+        .toast-item .toast-close:hover {
+            color: #fff;
+        }
+        .toast-item .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            border-radius: 0 0 0 12px;
+            background: linear-gradient(90deg, #ec6090, #d44a7a);
+            animation: progressBar 4s linear forwards;
+        }
+        .toast-item .toast-progress.success {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+        .toast-item .toast-progress.error {
+            background: linear-gradient(90deg, #dc3545, #e74c3c);
+        }
+        .toast-item .toast-progress.info {
+            background: linear-gradient(90deg, #17a2b8, #0dcaf0);
+        }
+        .toast-item .toast-progress.warning {
+            background: linear-gradient(90deg, #ffc107, #f39c12);
+        }
+        @keyframes progressBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        /* Toast animation variants */
+        .toast-item.toast-success .toast-progress { background: linear-gradient(90deg, #28a745, #20c997); }
+        .toast-item.toast-error .toast-progress { background: linear-gradient(90deg, #dc3545, #e74c3c); }
+        .toast-item.toast-info .toast-progress { background: linear-gradient(90deg, #17a2b8, #0dcaf0); }
+        .toast-item.toast-warning .toast-progress { background: linear-gradient(90deg, #ffc107, #f39c12); }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .toast-container {
+                top: 75px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+            .toast-item {
+                min-width: auto;
+                padding: 14px 16px;
+            }
+            .toast-item .toast-content .toast-title {
+                font-size: 13px;
+            }
+            .toast-item .toast-content .toast-message {
+                font-size: 12px;
+            }
+            .toast-item .toast-emoji {
+                font-size: 22px;
+            }
+        }
